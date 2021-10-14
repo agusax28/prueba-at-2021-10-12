@@ -13,17 +13,19 @@ import { SharedModule } from './shared/shared.module';
 export function initApp(http: HttpClient, translate: TranslateService) {
   return () =>
     new Promise<boolean>((resolve: (res: boolean) => void) => {
-      const defaultLocale = 'es';
       const url = '/assets/i18n';
       const sufix = '.json';
+      const defaultLocale = 'es';
+      const storageLocale = localStorage.getItem('locale');
+      const locale = storageLocale || defaultLocale;
 
       http
-        .get(`${url}/${defaultLocale}${sufix}`)
+        .get(`${url}/${locale}${sufix}`)
         .pipe(catchError(() => of(null)))
         .subscribe(response => {
-          translate.setTranslation(defaultLocale, response || {});
+          translate.setTranslation(locale, response || {});
           translate.setDefaultLang(defaultLocale);
-          translate.use(defaultLocale);
+          translate.use(locale);
 
           resolve(true);
         });
