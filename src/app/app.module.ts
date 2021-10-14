@@ -1,3 +1,4 @@
+import { OverlayModule } from '@angular/cdk/overlay';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { APP_INITIALIZER, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
@@ -36,12 +37,13 @@ export function initApp(http: HttpClient, translate: TranslateService) {
   declarations: [AppComponent],
   imports: [
     BrowserModule,
-    AppRoutingModule,
+    OverlayModule,
+    TranslateModule.forRoot(),
     CoreModule,
     SharedModule,
+    AppRoutingModule,
     BrowserAnimationsModule,
-    HttpClientModule,
-    TranslateModule.forRoot()
+    HttpClientModule
   ],
   providers: [
     {
