@@ -1,1 +1,13 @@
-<router-outlet></router-outlet>
+<div fxFill>
+  <mat-drawer-container fullscreen>
+    <mat-drawer #drawer mode="over">
+      <app-main-menu></app-main-menu>
+    </mat-drawer>
+
+    <ng-container>
+      <app-main-header (toggleMenu)="onToggleChange()"></app-main-header>
+
+      <router-outlet></router-outlet>
+    </ng-container>
+  </mat-drawer-container>
+</div>
