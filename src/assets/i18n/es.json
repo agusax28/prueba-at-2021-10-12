@@ -1,3 +1,37 @@
 {
-  "lang": "Español"
+  "menu": {
+    "menu": "Menu",
+    "movies": "Películas",
+    "actors": "Actores",
+    "companies": "Estudios"
+  },
+
+  "movies": {
+    "new": "Nueva película",
+    "title": "Título",
+    "poster": "Póster (url)",
+    "genre": "Géneros",
+    "actors": "Actores",
+    "company": "Estudio",
+    "year": "Año",
+    "duration": "Duración",
+    "rating": "Puntuación"
+  },
+
+  "actors": {
+    "firstname": "Nombre",
+    "lastname": "Apellidos",
+    "genre": "Género",
+    "borncity": "Ciudad de nacimiento",
+    "birthdate": "Fecha de nacimiento",
+    "rating": "Puntuación"
+  },
+
+  "companies": {
+    "name": "Nombre",
+    "country": "País",
+    "createYear": "Año de creación",
+    "employees": "Empleados",
+    "rating": "Puntuación"
+  }
 }

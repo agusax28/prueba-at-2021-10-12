@@ -1,3 +1,37 @@
 {
-  "lang": "English"
+  "menu": {
+    "menu": "Menu",
+    "movies": "Movies",
+    "actors": "Actors",
+    "companies": "Companies"
+  },
+
+  "movies": {
+    "new": "New movie",
+    "title": "Title",
+    "poster": "Poster (url)",
+    "genre": "Genres",
+    "actors": "Actor",
+    "company": "Company",
+    "year": "Year",
+    "duration": "Duration",
+    "rating": "Rating"
+  },
+
+  "actors": {
+    "firstname": "Name",
+    "lastname": "Last name",
+    "genre": "Genre",
+    "borncity": "Borncity",
+    "birthdate": "Birthdate",
+    "rating": "Rating"
+  },
+
+  "companies": {
+    "name": "Name",
+    "country": "Country",
+    "createYear": "Create year",
+    "employees": "Employees",
+    "rating": "Rating"
+  }
 }
