@@ -1,13 +1,13 @@
-<div fxFill>
-  <mat-drawer-container fullscreen>
-    <mat-drawer #drawer mode="over">
-      <app-main-menu></app-main-menu>
-    </mat-drawer>
+<mat-drawer-container fullscreen>
+  <mat-drawer #drawer mode="over">
+    <app-main-menu (toggleMenu)="onToggleChange()"></app-main-menu>
+  </mat-drawer>
 
-    <ng-container>
-      <app-main-header (toggleMenu)="onToggleChange()"></app-main-header>
+  <div fxFlex>
+    <app-main-header (toggleMenu)="onToggleChange()"></app-main-header>
+  </div>
 
-      <router-outlet></router-outlet>
-    </ng-container>
-  </mat-drawer-container>
-</div>
+  <div fxFlex class="content">
+    <router-outlet></router-outlet>
+  </div>
+</mat-drawer-container>
