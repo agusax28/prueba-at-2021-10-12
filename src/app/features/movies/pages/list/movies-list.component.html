@@ -1,1 +1,28 @@
-<p>movies-list works!</p>
+<ng-container *ngIf="movies$ | async; else elseTemplate">
+  <div
+    fxLayout="row wrap"
+    fxLayoutGap="16px"
+    class="movies-container"
+    infinite-scroll
+    [scrollWindow]="false"
+    (scrolled)="onScrollDown()"
+  >
+    <mat-card *ngFor="let m of allMovies" class="card">
+      <mat-card-header>
+        <mat-card-title>{{ m.title }}</mat-card-title>
+      </mat-card-header>
+
+      <img mat-card-image class="card-image" [src]="m.poster" />
+
+      <mat-card-content class="card-content">
+        <div fxLayout="row" fxLayoutGap="16px">
+          <ng-container *ngFor="let g of m.genre">
+            <span>#{{ g }}</span>
+          </ng-container>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</ng-container>
+
+<ng-template #elseTemplate> loading </ng-template>
