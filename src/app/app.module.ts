@@ -4,6 +4,7 @@ import { APP_INITIALIZER, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { NgxSpinnerModule } from 'ngx-spinner';
 import { of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { AppRoutingModule } from './app-routing.module';
@@ -43,7 +44,8 @@ export function initApp(http: HttpClient, translate: TranslateService) {
     SharedModule,
     AppRoutingModule,
     BrowserAnimationsModule,
-    HttpClientModule
+    HttpClientModule,
+    NgxSpinnerModule
   ],
   providers: [
     {

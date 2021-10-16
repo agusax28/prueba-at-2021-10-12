@@ -1,4 +1,4 @@
-<ng-container *ngIf="movies$ | async; else elseTemplate">
+<ng-container *ngIf="movies$ | async">
   <div
     fxLayout="row wrap"
     fxLayoutGap="16px"
@@ -9,20 +9,20 @@
   >
     <mat-card *ngFor="let m of allMovies" class="card">
       <mat-card-header>
-        <mat-card-title>{{ m.title }}</mat-card-title>
+        <mat-card-title>{{ m.id }}: {{ m.title }}</mat-card-title>
       </mat-card-header>
 
       <img mat-card-image class="card-image" [src]="m.poster" />
 
-      <mat-card-content class="card-content">
-        <div fxLayout="row" fxLayoutGap="16px">
-          <ng-container *ngFor="let g of m.genre">
-            <span>#{{ g }}</span>
-          </ng-container>
-        </div>
-      </mat-card-content>
+      <ng-container *ngIf="m.genre.length > 0">
+        <mat-card-content class="card-content">
+          <div fxLayout="row" fxLayoutGap="16px">
+            <ng-container *ngFor="let g of m.genre">
+              <span>#{{ g }}</span>
+            </ng-container>
+          </div>
+        </mat-card-content>
+      </ng-container>
     </mat-card>
   </div>
 </ng-container>
-
-<ng-template #elseTemplate> loading </ng-template>

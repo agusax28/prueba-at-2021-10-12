@@ -1,6 +1,8 @@
+import { HttpResponse } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
-import { Observable } from 'rxjs';
-import { tap } from 'rxjs/operators';
+import { NgxSpinnerService } from 'ngx-spinner';
+import { BehaviorSubject, Observable, throwError } from 'rxjs';
+import { catchError, concatMap, tap } from 'rxjs/operators';
 import { Movie } from '../../models/movies.model';
 import { MainHeaderService } from './../../../../core/services/main-header.service';
 import { MoviesService } from './../../services/movies.service';
@@ -11,26 +13,53 @@ import { MoviesService } from './../../services/movies.service';
   styleUrls: ['./movies-list.component.scss']
 })
 export class MoviesListComponent implements OnInit {
-  movies$!: Observable<Movie[]>;
+  movies$!: Observable<any>;
+  currentPage$ = new BehaviorSubject<number>(1);
 
   allMovies: Movie[] = [];
+  private totalPages!: number;
+  private currentPage!: number;
 
   constructor(
     protected mainHeaderService: MainHeaderService,
-    protected moviesService: MoviesService
+    protected moviesService: MoviesService,
+    private spinner: NgxSpinnerService
   ) {
     this.mainHeaderService.setTitle('menu.movies');
   }
 
   ngOnInit(): void {
-    this.movies$ = this.moviesService.getMovies().pipe(
-      tap(res => {
-        this.allMovies = res;
-      })
-    );
+    this.getMovies();
   }
 
-  onScrollDown() {
-    console.log('scrolled down!!');
+  onScrollDown(): void {
+    if (this.currentPage < this.totalPages) {
+      this.currentPage$.next(this.currentPage + 1);
+    }
+  }
+
+  protected getMovies(): void {
+    this.movies$ = this.currentPage$.asObservable().pipe(
+      tap((page: number) => {
+        this.spinner.show();
+        this.currentPage = page;
+      }),
+      concatMap((page: number) =>
+        this.moviesService.getMovies(this.currentPage).pipe(
+          catchError(error => {
+            this.spinner.hide();
+            return throwError(error);
+          }),
+          tap((res: HttpResponse<any>) => {
+            if (!this.totalPages) {
+              const totalCount = Number(res.headers.get('x-total-count')) ?? 0;
+              this.totalPages = Math.ceil(totalCount / res.body.length);
+            }
+            res.body.forEach((movie: Movie) => this.allMovies.push(movie));
+            this.spinner.hide();
+          })
+        )
+      )
+    );
   }
 }
