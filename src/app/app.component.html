@@ -2,12 +2,7 @@
   <mat-drawer #drawer mode="over">
     <app-main-menu (toggleMenu)="onToggleChange()"></app-main-menu>
   </mat-drawer>
-
-  <div fxFlex>
     <app-main-header (toggleMenu)="onToggleChange()"></app-main-header>
-  </div>
 
-  <div fxFlex class="content">
     <router-outlet></router-outlet>
-  </div>
 </mat-drawer-container>
