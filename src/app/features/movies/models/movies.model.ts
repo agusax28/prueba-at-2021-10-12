@@ -1,5 +1,5 @@
 export interface Movie {
-  id: number;
+  id: number | null;
   title: string;
   poster: string;
   genre: string[];

@@ -1,5 +1,6 @@
 import { HttpResponse } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { BehaviorSubject, Observable, throwError } from 'rxjs';
 import { catchError, concatMap, tap } from 'rxjs/operators';
@@ -23,7 +24,8 @@ export class MoviesListComponent implements OnInit {
   constructor(
     protected mainHeaderService: MainHeaderService,
     protected moviesService: MoviesService,
-    private spinner: NgxSpinnerService
+    private spinner: NgxSpinnerService,
+    private router: Router
   ) {
     this.mainHeaderService.setTitle('menu.movies');
   }
@@ -38,6 +40,10 @@ export class MoviesListComponent implements OnInit {
     }
   }
 
+  onAddButton(): void {
+    this.router.navigate(['/movies/add']);
+  }
+
   protected getMovies(): void {
     this.movies$ = this.currentPage$.asObservable().pipe(
       tap((page: number) => {
@@ -45,7 +51,7 @@ export class MoviesListComponent implements OnInit {
         this.currentPage = page;
       }),
       concatMap((page: number) =>
-        this.moviesService.getMovies(this.currentPage).pipe(
+        this.moviesService.getPaginated(this.currentPage).pipe(
           catchError(error => {
             this.spinner.hide();
             return throwError(error);

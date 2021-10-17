@@ -5,6 +5,7 @@ import { MoviesListComponent } from './pages/list/movies-list.component';
 
 const routes: Routes = [
   { path: '', component: MoviesListComponent },
+  { path: 'add', component: MoviesDetailComponent },
   { path: ':id', component: MoviesDetailComponent }
 ];
 

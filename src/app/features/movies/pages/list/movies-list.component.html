@@ -9,7 +9,7 @@
   >
     <mat-card *ngFor="let m of allMovies" class="card">
       <mat-card-header>
-        <mat-card-title>{{ m.id }}: {{ m.title }}</mat-card-title>
+        <mat-card-title>{{ m.title }}</mat-card-title>
       </mat-card-header>
 
       <img mat-card-image class="card-image" [src]="m.poster" />
@@ -24,5 +24,9 @@
         </mat-card-content>
       </ng-container>
     </mat-card>
+
+    <button mat-fab color="accent" class="add-button" (click)="onAddButton()">
+      <mat-icon>add</mat-icon>
+    </button>
   </div>
 </ng-container>
