@@ -1,12 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { NgxSpinnerService } from 'ngx-spinner';
-import { combineLatest, iif, Observable, of } from 'rxjs';
-import { mergeMap, tap } from 'rxjs/operators';
+import { combineLatest, iif, Observable, of, throwError } from 'rxjs';
+import { catchError, concatMap, mergeMap, tap } from 'rxjs/operators';
 import { MainHeaderService } from 'src/app/core/services/main-header.service';
 import { Actor } from 'src/app/features/actors/models/actors.model';
 import { MoviesService } from '../../services/movies.service';
+import { SnackbarService } from './../../../../core/services/snackbar.service';
 import { SelectField } from './../../../../shared/models/select.model';
 import { ActorsService } from './../../../actors/services/actors.service';
 import { Company } from './../../../companies/models/companies.model';
@@ -27,7 +28,11 @@ export class MoviesDetailComponent implements OnInit {
   fg!: FormGroup;
   actorsOptions: SelectField[] = [];
   companiesOptions: SelectField[] = [];
+  actors: Actor[] = [];
   companies: Company[] = [];
+
+  //Objects to update
+  updatedCompany!: Company;
 
   constructor(
     protected mainHeaderService: MainHeaderService,
@@ -35,7 +40,9 @@ export class MoviesDetailComponent implements OnInit {
     protected actorsService: ActorsService,
     protected companiesService: CompaniesService,
     private spinner: NgxSpinnerService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private snackbar: SnackbarService,
+    private router: Router
   ) {
     this.mainHeaderService.setBack('/movies');
   }
@@ -61,12 +68,36 @@ export class MoviesDetailComponent implements OnInit {
   onSaveClick(): void {
     this.fg.markAllAsTouched();
     if (!this.fg.valid) {
+      this.snackbar.openSnackBar('movies.saved.error');
       return;
     }
 
     if (this.fg.dirty && this.fg.valid) {
+      let movie = this.getValue();
+      let movieId!: number;
+
       this.spinner.show();
-      this.moviesService.save(this.getValue()).subscribe();
+      this.moviesService
+        .save(this.getValue())
+        .pipe(
+          catchError(error => {
+            this.snackbar.openSnackBar('movies.saved.error');
+            return throwError(error);
+          }),
+          concatMap((movie: Movie) => {
+            this.movieId = movie.id;
+            if (!this.updatedCompany.movies.find(c => c === movie.id)) {
+              this.updatedCompany.movies.push(movie.id ?? 0);
+            }
+            return this.companiesService.save(this.updatedCompany);
+          }),
+          tap(_ => {
+            this.spinner.hide();
+            this.snackbar.openSnackBar('movies.saved');
+            this.router.navigate([`/movies/${this.movieId}`]);
+          })
+        )
+        .subscribe();
     }
   }
 
@@ -108,6 +139,7 @@ export class MoviesDetailComponent implements OnInit {
   protected getActors(): Observable<Actor[]> {
     return this.actorsService.getAll().pipe(
       tap((actors: Actor[]) => {
+        this.actors = actors;
         this.actorsOptions = actors.map(a => ({
           label: `${a.first_name} ${a.last_name}`,
           value: a.id
@@ -128,7 +160,15 @@ export class MoviesDetailComponent implements OnInit {
     );
   }
 
+  /**
+   * Returns movie after form complete
+   * @returns Form movie
+   */
   protected getValue(): Movie {
+    this.updatedCompany =
+      this.companies.find(c => c.id === this.fg.get('company')?.value) ??
+      ({} as Company);
+
     let movie: Movie = {
       id: this.movieId,
       title: this.fg.get('title')?.value,
