@@ -42,7 +42,7 @@ export class MoviesService {
    */
   getById(id: number): Observable<Movie> {
     return this.http.get<Movie>(
-      `${this.appConfigService.getApi()}/movies?id=${id}`
+      `${this.appConfigService.getApi()}/movies/${id}`
     );
   }
 
