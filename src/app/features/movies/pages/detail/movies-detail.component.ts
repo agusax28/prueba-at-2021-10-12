@@ -27,6 +27,7 @@ export class MoviesDetailComponent implements OnInit {
   fg!: FormGroup;
   actorsOptions: SelectField[] = [];
   companiesOptions: SelectField[] = [];
+  companies: Company[] = [];
 
   constructor(
     protected mainHeaderService: MainHeaderService,
@@ -35,7 +36,9 @@ export class MoviesDetailComponent implements OnInit {
     protected companiesService: CompaniesService,
     private spinner: NgxSpinnerService,
     private route: ActivatedRoute
-  ) {}
+  ) {
+    this.mainHeaderService.setBack('/movies');
+  }
 
   ngOnInit(): void {
     this.fg = this.buildFormGroup();
@@ -55,11 +58,20 @@ export class MoviesDetailComponent implements OnInit {
     );
   }
 
-  onSave(): void {
+  onSaveClick(): void {
     this.fg.markAllAsTouched();
     if (!this.fg.valid) {
       return;
     }
+
+    if (this.fg.dirty && this.fg.valid) {
+      this.spinner.show();
+      this.moviesService.save(this.getValue()).subscribe();
+    }
+  }
+
+  getFormControl(controlName: string): FormControl {
+    return this.fg.get(controlName) as FormControl;
   }
 
   protected buildFormGroup(): FormGroup {
@@ -70,7 +82,8 @@ export class MoviesDetailComponent implements OnInit {
       year: new FormControl(null, [Validators.required]),
       duration: new FormControl(null, [Validators.required]),
       imdbRating: new FormControl(null, [Validators.required]),
-      actors: new FormControl([], [Validators.required])
+      actors: new FormControl([], [Validators.required]),
+      company: new FormControl(null, [Validators.required])
     });
   }
 
@@ -106,6 +119,7 @@ export class MoviesDetailComponent implements OnInit {
   protected getCompanies(): Observable<Company[]> {
     return this.companiesService.getAll().pipe(
       tap((companies: Company[]) => {
+        this.companies = companies;
         this.companiesOptions = companies.map(c => ({
           label: c.name,
           value: c.id

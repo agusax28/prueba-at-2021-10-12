@@ -28,9 +28,29 @@
           </mat-form-field>
         </div>
 
-        <app-select-genre></app-select-genre>
+        <app-select-genre
+          [formControl]="getFormControl('genre')"
+        ></app-select-genre>
 
-        <app-select-actors [actorsOption]="actorsOptions"></app-select-actors>
+        <app-select-actors
+          [actorsOption]="actorsOptions"
+          [formControl]="getFormControl('actors')"
+        ></app-select-actors>
+
+        <div fxLayout="column" class="input-container">
+          <span>{{ 'movies.company' | translate }}</span>
+          <mat-form-field>
+            <mat-select
+              [placeholder]="'movies.company.placeholder' | translate"
+              formControlName="company"
+            >
+              <mat-option *ngFor="let c of companiesOptions" [value]="c.value">
+                {{ c.label }}
+              </mat-option>
+            </mat-select>
+            <mat-error>{{ 'error.required' | translate }}</mat-error>
+          </mat-form-field>
+        </div>
 
         <div fxLayout="column" class="input-container">
           <span>{{ 'movies.year' | translate }}</span>
@@ -75,6 +95,9 @@
           </mat-form-field>
         </div>
       </form>
+      <button mat-raised-button color="accent" (click)="onSaveClick()">
+        {{ 'action.save' | translate }}
+      </button>
     </ng-container>
 
     <ng-template #elseForm> </ng-template>
