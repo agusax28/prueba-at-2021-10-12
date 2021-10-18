@@ -19,7 +19,9 @@
     "company.placeholder": "Select a company",
     "year": "Year",
     "duration": "Duration",
-    "rating": "Rating"
+    "rating": "Rating",
+    "saved": "Movie saved",
+    "saved.error": "Failed to save the movie"
   },
 
   "actors": {

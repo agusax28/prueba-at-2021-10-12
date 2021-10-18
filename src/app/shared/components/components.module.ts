@@ -5,9 +5,10 @@ import { TranslateModule } from '@ngx-translate/core';
 import { MaterialModule } from './../material.module';
 import { SelectActorsComponent } from './forms/select-actors/select-actors.component';
 import { SelectGenreComponent } from './forms/select-genre/select-genre.component';
+import { SnackbarComponent } from './snackbar/snackbar.component';
 
 @NgModule({
-  declarations: [SelectActorsComponent, SelectGenreComponent],
+  declarations: [SelectActorsComponent, SelectGenreComponent, SnackbarComponent],
   imports: [CommonModule, MaterialModule, TranslateModule, ReactiveFormsModule],
   exports: [SelectActorsComponent, SelectGenreComponent]
 })

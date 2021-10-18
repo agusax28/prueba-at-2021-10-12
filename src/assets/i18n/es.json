@@ -19,7 +19,9 @@
     "company.placeholder": "Selecciona un estudio",
     "year": "Año",
     "duration": "Duración",
-    "rating": "Puntuación"
+    "rating": "Puntuación",
+    "saved": "Película guardada",
+    "saved.error": "No se ha podido guardar la película"
   },
 
   "actors": {
