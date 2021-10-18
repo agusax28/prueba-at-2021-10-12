@@ -3,7 +3,9 @@ import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { InfiniteScrollModule } from 'ngx-infinite-scroll';
+import { ComponentsModule } from './components/components.module';
 import { MaterialModule } from './material.module';
+import { PipesModule } from './pipes/pipes.module';
 
 @NgModule({
   declarations: [],
@@ -12,8 +14,17 @@ import { MaterialModule } from './material.module';
     MaterialModule,
     TranslateModule,
     RouterModule,
-    InfiniteScrollModule
+    InfiniteScrollModule,
+    ComponentsModule,
+    PipesModule
   ],
-  exports: [MaterialModule, TranslateModule, RouterModule, InfiniteScrollModule]
+  exports: [
+    MaterialModule,
+    TranslateModule,
+    RouterModule,
+    InfiniteScrollModule,
+    ComponentsModule,
+    PipesModule
+  ]
 })
 export class SharedModule {}
