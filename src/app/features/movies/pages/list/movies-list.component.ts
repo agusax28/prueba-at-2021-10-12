@@ -40,8 +40,12 @@ export class MoviesListComponent implements OnInit {
     }
   }
 
-  onAddButton(): void {
+  onAddClick(): void {
     this.router.navigate(['/movies/add']);
+  }
+
+  onCardClick(id: any): void {
+    this.router.navigate([`/movies/${id}`]);
   }
 
   protected getMovies(): void {

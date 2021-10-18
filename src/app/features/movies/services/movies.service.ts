@@ -103,4 +103,14 @@ export class MoviesService {
       movie
     );
   }
+
+  /**
+   * Delete a movie
+   * @param id Movie id
+   */
+  delete(id: number): Observable<Movie> {
+    return this.http.delete<Movie>(
+      `${this.appConfigService.getApi()}/movies/${id}`
+    );
+  }
 }

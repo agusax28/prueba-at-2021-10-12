@@ -21,7 +21,8 @@
     "duration": "Duration",
     "rating": "Rating",
     "saved": "Movie saved",
-    "saved.error": "Failed to save the movie"
+    "saved.error": "Failed to save the movie",
+    "delete.confirm": "Are you sure you want to delete this film?"
   },
 
   "actors": {
@@ -46,6 +47,9 @@
   },
 
   "action": {
-    "save": "Save"
+    "save": "Save",
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "delete.yes": "Yes, delete"
   }
 }

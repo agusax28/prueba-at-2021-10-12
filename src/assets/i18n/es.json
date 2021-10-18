@@ -21,7 +21,8 @@
     "duration": "Duración",
     "rating": "Puntuación",
     "saved": "Película guardada",
-    "saved.error": "No se ha podido guardar la película"
+    "saved.error": "No se ha podido guardar la película",
+    "delete.confirm": "¿Estás seguro que deseas borrar esta película?"
   },
 
   "actors": {
@@ -46,6 +47,9 @@
   },
 
   "action": {
-    "save": "Guardar"
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "delete.yes": "Si, borrar"
   }
 }
