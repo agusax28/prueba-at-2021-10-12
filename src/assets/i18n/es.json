@@ -34,5 +34,9 @@
     "createYear": "Año de creación",
     "employees": "Empleados",
     "rating": "Puntuación"
+  },
+
+  "error": {
+    "required": "Este campo es obligatorio"
   }
 }

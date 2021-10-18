@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
+import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { InfiniteScrollModule } from 'ngx-infinite-scroll';
@@ -16,7 +17,8 @@ import { PipesModule } from './pipes/pipes.module';
     RouterModule,
     InfiniteScrollModule,
     ComponentsModule,
-    PipesModule
+    PipesModule,
+    ReactiveFormsModule
   ],
   exports: [
     MaterialModule,
@@ -24,7 +26,8 @@ import { PipesModule } from './pipes/pipes.module';
     RouterModule,
     InfiniteScrollModule,
     ComponentsModule,
-    PipesModule
+    PipesModule,
+    ReactiveFormsModule
   ]
 })
 export class SharedModule {}

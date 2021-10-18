@@ -1,0 +1,23 @@
+<div class="select-container">
+  <mat-form-field>
+    <mat-label>Toppings</mat-label>
+    <mat-select
+      [formControl]="formControl"
+      (valueChange)="onChangeValue($event)"
+      multiple
+    >
+      <mat-option *ngFor="let a of actorsOption" [value]="a.value">
+        {{ a.label }}
+      </mat-option>
+    </mat-select>
+    <mat-error>{{ 'error.required' | translate }}</mat-error>
+  </mat-form-field>
+
+  <mat-chip-list>
+    <ng-container *ngFor="let value of formControl.value">
+      <mat-chip>
+        {{ getActorName(value) }}
+      </mat-chip>
+    </ng-container>
+  </mat-chip-list>
+</div>
