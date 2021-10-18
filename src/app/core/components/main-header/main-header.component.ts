@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Output } from '@angular/core';
+import { Router } from '@angular/router';
 import { MainHeaderService } from '../../services/main-header.service';
 
 @Component({
@@ -9,7 +10,10 @@ import { MainHeaderService } from '../../services/main-header.service';
 export class MainHeaderComponent {
   @Output() toggleMenu = new EventEmitter();
 
-  constructor(public mainBarData: MainHeaderService) {}
+  constructor(
+    public mainBarData: MainHeaderService,
+    protected router: Router
+  ) {}
 
   onMenuClick(): void {
     this.toggleMenu.emit();
@@ -18,5 +22,10 @@ export class MainHeaderComponent {
   changeLanguage(code: string) {
     localStorage.setItem('locale', code);
     window.location.reload();
+  }
+
+  onBackClick(url: string): void {
+    this.router.navigate([url]);
+    this.mainBarData.setBack('');
   }
 }

@@ -11,7 +11,7 @@
       </button>
 
       <ng-container *ngIf="mainBarData.back$ | async as back">
-        <button mat-icon-button [routerLink]="[back]">
+        <button mat-icon-button (click)="onBackClick(back)">
           <mat-icon>arrow_back</mat-icon>
         </button>
       </ng-container>
