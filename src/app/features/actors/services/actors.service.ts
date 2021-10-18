@@ -11,10 +11,20 @@ export class ActorsService {
     protected appConfigService: AppConfigService
   ) {}
 
+  /**
+   * Get all actors
+   * @returns Array of actor
+   */
   getAll(): Observable<Actor[]> {
     return this.http.get<Actor[]>(`${this.appConfigService.getApi()}/actors`);
   }
 
+  /**
+   * Get paginated actor
+   * @param page Index of page to search (default: 1)
+   * @param limit Limit per page to search (default: 4)
+   * @returns Page of actors
+   */
   getPaginated(
     page: number = 1,
     limit: number = 4
@@ -25,12 +35,22 @@ export class ActorsService {
     );
   }
 
+  /**
+   * Get actor by id
+   * @param id Actor id
+   * @returns Actor
+   */
   getById(id: number): Observable<Actor> {
     return this.http.get<Actor>(
-      `${this.appConfigService.getApi()}/actors?id=${id}`
+      `${this.appConfigService.getApi()}/actors/${id}`
     );
   }
 
+  /**
+   * Get actors by array of ids
+   * @param ids Array actors id
+   * @returns Return array of actors
+   */
   getByIds(ids: number[]): Observable<Actor[]> {
     let idParam = '';
     ids.forEach((id: number, i: number) => {
@@ -41,6 +61,29 @@ export class ActorsService {
     });
     return this.http.get<Actor[]>(
       `${this.appConfigService.getApi()}/actors?${idParam}`
+    );
+  }
+
+  /**
+   * Save an actor (create or update)
+   * @param actor Actor object
+   * @returns Updated actor object
+   */
+  save(actor: Actor): Observable<Actor> {
+    return actor.id ? this.update(actor) : this.create(actor);
+  }
+
+  protected update(actor: Actor): Observable<Actor> {
+    return this.http.put<Actor>(
+      `${this.appConfigService.getApi()}/actors/${actor.id}`,
+      actor
+    );
+  }
+
+  protected create(actor: Actor): Observable<Actor> {
+    return this.http.post<Actor>(
+      `${this.appConfigService.getApi()}/actors`,
+      actor
     );
   }
 }
