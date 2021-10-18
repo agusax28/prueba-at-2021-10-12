@@ -41,5 +41,9 @@
 
   "error": {
     "required": "This field is mandatory"
+  },
+
+  "action": {
+    "save": "Save"
   }
 }

@@ -41,5 +41,9 @@
 
   "error": {
     "required": "Este campo es obligatorio"
+  },
+
+  "action": {
+    "save": "Guardar"
   }
 }
