@@ -77,8 +77,8 @@ export class MoviesDetailComponent implements OnInit {
   protected buildFormGroup(): FormGroup {
     return new FormGroup({
       title: new FormControl(null, [Validators.required]),
-      poster: new FormControl(null, [Validators.required]),
-      genre: new FormControl([], [Validators.required]),
+      poster: new FormControl(null),
+      genre: new FormControl([]),
       year: new FormControl(null, [Validators.required]),
       duration: new FormControl(null, [Validators.required]),
       imdbRating: new FormControl(null, [Validators.required]),
