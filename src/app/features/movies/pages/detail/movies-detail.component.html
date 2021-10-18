@@ -1,1 +1,82 @@
-<p>movies-detail works!</p>
+<ng-container *ngIf="all$ | async">
+  <div class="container">
+    <ng-container *ngIf="isNew; else elseForm">
+      <form [formGroup]="fg">
+        <div fxLayout="column" class="input-container">
+          <span>{{ 'movies.title' | translate }}</span>
+          <mat-form-field>
+            <input
+              matInput
+              type="text"
+              formControlName="title"
+              [placeholder]="'movies.title' | translate"
+            />
+            <mat-error>{{ 'error.required' | translate }}</mat-error>
+          </mat-form-field>
+        </div>
+
+        <div fxLayout="column" class="input-container">
+          <span>{{ 'movies.poster' | translate }}</span>
+          <mat-form-field>
+            <input
+              matInput
+              type="text"
+              formControlName="poster"
+              [placeholder]="'movies.poster' | translate"
+            />
+            <mat-error>{{ 'error.required' | translate }}</mat-error>
+          </mat-form-field>
+        </div>
+
+        <app-select-genre></app-select-genre>
+
+        <app-select-actors [actorsOption]="actorsOptions"></app-select-actors>
+
+        <div fxLayout="column" class="input-container">
+          <span>{{ 'movies.year' | translate }}</span>
+          <mat-form-field>
+            <input
+              matInput
+              type="number"
+              formControlName="year"
+              [placeholder]="'movies.year' | translate"
+              [min]="1900"
+            />
+            <mat-error>{{ 'error.required' | translate }}</mat-error>
+          </mat-form-field>
+        </div>
+
+        <div fxLayout="column" class="input-container">
+          <span>{{ 'movies.duration' | translate }}</span>
+          <mat-form-field>
+            <input
+              matInput
+              type="number"
+              formControlName="duration"
+              [placeholder]="'movies.duration' | translate"
+              [min]="0"
+            />
+            <mat-error>{{ 'error.required' | translate }}</mat-error>
+          </mat-form-field>
+        </div>
+
+        <div fxLayout="column" class="input-container">
+          <span>{{ 'movies.rating' | translate }}</span>
+          <mat-form-field>
+            <input
+              matInput
+              type="number"
+              formControlName="imdbRating"
+              [placeholder]="'movies.rating' | translate"
+              [min]="0"
+              [max]="10"
+            />
+            <mat-error>{{ 'error.required' | translate }}</mat-error>
+          </mat-form-field>
+        </div>
+      </form>
+    </ng-container>
+
+    <ng-template #elseForm> </ng-template>
+  </div>
+</ng-container>
