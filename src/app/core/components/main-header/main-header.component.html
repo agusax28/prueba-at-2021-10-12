@@ -21,10 +21,14 @@
       </span>
     </div>
 
-    <div fxLayout="row">
-      <button mat-button (click)="changeLanguage('es')">ES</button>
-      |
-      <button mat-button (click)="changeLanguage('en')">EN</button>
+    <div>
+      <button mat-button [matMenuTriggerFor]="menu">
+        {{ appLang.toUpperCase() }}
+      </button>
+      <mat-menu #menu="matMenu">
+        <button mat-menu-item (click)="changeLanguage('es')">ES</button>
+        <button mat-menu-item (click)="changeLanguage('en')">EN</button>
+      </mat-menu>
     </div>
   </div>
 </mat-toolbar>

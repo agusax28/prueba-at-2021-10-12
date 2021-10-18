@@ -9,11 +9,11 @@ import { MainHeaderService } from '../../services/main-header.service';
 })
 export class MainHeaderComponent {
   @Output() toggleMenu = new EventEmitter();
+  appLang: string = 'es';
 
-  constructor(
-    public mainBarData: MainHeaderService,
-    protected router: Router
-  ) {}
+  constructor(public mainBarData: MainHeaderService, protected router: Router) {
+    this.appLang = localStorage.getItem('locale') ?? 'es';
+  }
 
   onMenuClick(): void {
     this.toggleMenu.emit();
