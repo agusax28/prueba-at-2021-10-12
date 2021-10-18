@@ -100,6 +100,17 @@
       </button>
     </ng-container>
 
-    <ng-template #elseForm> </ng-template>
+    <ng-template #elseForm>
+      {{ readMovie | json }}
+
+      <div fxLayout="row" fxLayoutGap="8px" class="sticky-button">
+        <button mat-fab color="accent" (click)="(null)">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button mat-fab color="warn" (click)="onDeleteClick(readMovie.id)">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </div>
+    </ng-template>
   </div>
 </ng-container>

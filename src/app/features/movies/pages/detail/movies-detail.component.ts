@@ -1,11 +1,13 @@
 import { Component, OnInit } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { combineLatest, iif, Observable, of, throwError } from 'rxjs';
 import { catchError, concatMap, mergeMap, tap } from 'rxjs/operators';
 import { MainHeaderService } from 'src/app/core/services/main-header.service';
 import { Actor } from 'src/app/features/actors/models/actors.model';
+import { DialogConfirmComponent } from 'src/app/shared/components/dialog-confirm/dialog-confirm.component';
 import { MoviesService } from '../../services/movies.service';
 import { SnackbarService } from './../../../../core/services/snackbar.service';
 import { SelectField } from './../../../../shared/models/select.model';
@@ -25,6 +27,7 @@ export class MoviesDetailComponent implements OnInit {
 
   isNew = false;
   movieId: number | null = null;
+  readMovie!: Movie;
   fg!: FormGroup;
   actorsOptions: SelectField[] = [];
   companiesOptions: SelectField[] = [];
@@ -42,7 +45,8 @@ export class MoviesDetailComponent implements OnInit {
     private spinner: NgxSpinnerService,
     private route: ActivatedRoute,
     private snackbar: SnackbarService,
-    private router: Router
+    private router: Router,
+    private dialog: MatDialog
   ) {
     this.mainHeaderService.setBack('/movies');
   }
@@ -74,8 +78,6 @@ export class MoviesDetailComponent implements OnInit {
 
     if (this.fg.dirty && this.fg.valid) {
       let movie = this.getValue();
-      let movieId!: number;
-
       this.spinner.show();
       this.moviesService
         .save(this.getValue())
@@ -105,6 +107,33 @@ export class MoviesDetailComponent implements OnInit {
     return this.fg.get(controlName) as FormControl;
   }
 
+  onDeleteClick(id: number | null) {
+    this.dialog
+      .open(DialogConfirmComponent, {
+        data: { title: 'movies.delete.confirm' }
+      })
+      .afterClosed()
+      .subscribe((confirm: Boolean) => {
+        if (confirm) {
+          this.spinner.show();
+          this.moviesService
+            .delete(Number(id))
+            .pipe(
+              catchError(error => {
+                this.spinner.hide();
+                return throwError(error);
+              }),
+              tap(res => {
+                this.spinner.hide();
+                this.mainHeaderService.setBack('');
+                this.router.navigate(['/movies']);
+              })
+            )
+            .subscribe();
+        }
+      });
+  }
+
   protected buildFormGroup(): FormGroup {
     return new FormGroup({
       title: new FormControl(null, [Validators.required]),
@@ -132,7 +161,10 @@ export class MoviesDetailComponent implements OnInit {
           this.moviesService.getById(params.id)
         )
       ),
-      tap((movie: Movie) => this.fg.patchValue(movie))
+      tap((movie: Movie) => {
+        this.readMovie = movie;
+        this.fg.patchValue(movie);
+      })
     );
   }
 
