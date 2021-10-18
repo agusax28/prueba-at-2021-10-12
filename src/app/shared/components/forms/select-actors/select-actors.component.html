@@ -1,7 +1,8 @@
-<div class="select-container">
+<div fxLayout="column" class="select-container">
+  <span>{{ 'movies.actors' | translate }}</span>
   <mat-form-field>
-    <mat-label>Toppings</mat-label>
     <mat-select
+      [placeholder]="'movies.actor.placeholder' | translate"
       [formControl]="formControl"
       (valueChange)="onChangeValue($event)"
       multiple

@@ -12,8 +12,11 @@
     "title": "Title",
     "poster": "Poster (url)",
     "genre": "Genres",
+    "genre.placeholder": "Add genre",
     "actors": "Actor",
+    "actor.placeholder": "Select an actor",
     "company": "Company",
+    "company.placeholder": "Select a company",
     "year": "Year",
     "duration": "Duration",
     "rating": "Rating"

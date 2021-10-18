@@ -12,8 +12,11 @@
     "title": "Título",
     "poster": "Póster (url)",
     "genre": "Géneros",
+    "genre.placeholder": "Añade un género",
     "actors": "Actores",
+    "actor.placeholder": "Selecciona un actor",
     "company": "Estudio",
+    "company.placeholder": "Selecciona un estudio",
     "year": "Año",
     "duration": "Duración",
     "rating": "Puntuación"
