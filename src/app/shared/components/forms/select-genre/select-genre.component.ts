@@ -9,7 +9,7 @@ import { MatChipInputEvent } from '@angular/material/chips';
   styleUrls: ['./select-genre.component.scss']
 })
 export class SelectGenreComponent implements OnInit {
-  @Input() formControl: FormControl = new FormControl([], Validators.required);
+  @Input() fControl: FormControl = new FormControl([], Validators.required);
 
   selectable = true;
   removable = true;
@@ -20,7 +20,7 @@ export class SelectGenreComponent implements OnInit {
   constructor() {}
 
   ngOnInit(): void {
-    this.genres = this.formControl.value;
+    this.genres = this.fControl.value;
   }
 
   add(event: MatChipInputEvent): void {
@@ -29,7 +29,7 @@ export class SelectGenreComponent implements OnInit {
       this.genres.push(value);
     }
     event.chipInput!.clear();
-    this.formControl.setValue(this.genres);
+    this.fControl.setValue(this.genres);
   }
 
   remove(value: string): void {
@@ -38,6 +38,6 @@ export class SelectGenreComponent implements OnInit {
     if (index >= 0) {
       this.genres.splice(index, 1);
     }
-    this.formControl.setValue(this.genres);
+    this.fControl.setValue(this.genres);
   }
 }
