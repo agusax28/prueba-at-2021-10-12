@@ -1,20 +1,19 @@
-import { Component, OnInit } from '@angular/core';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { combineLatest, iif, Observable, of, throwError } from 'rxjs';
-import { catchError, mergeMap, tap } from 'rxjs/operators';
+import { catchError, map, mergeMap, tap } from 'rxjs/operators';
 import { MainHeaderService } from 'src/app/core/services/main-header.service';
 import { Actor } from 'src/app/features/actors/models/actors.model';
 import { DialogConfirmComponent } from 'src/app/shared/components/dialog-confirm/dialog-confirm.component';
 import { MoviesService } from '../../services/movies.service';
 import { SnackbarService } from './../../../../core/services/snackbar.service';
-import { SelectField } from './../../../../shared/models/select.model';
 import { ActorsService } from './../../../actors/services/actors.service';
 import { Company } from './../../../companies/models/companies.model';
 import { CompaniesService } from './../../../companies/services/companies.service';
 import { Movie } from './../../models/movies.model';
+import { MoviesDetailFormComponent } from './form/movies-detail-form.component';
 
 @Component({
   selector: 'app-movies-detail',
@@ -23,20 +22,11 @@ import { Movie } from './../../models/movies.model';
   providers: [ActorsService, CompaniesService]
 })
 export class MoviesDetailComponent implements OnInit {
-  all$!: Observable<[Movie, Actor[], Company[]]>;
-
+  all$!: Observable<{ movie: Movie; actors: Actor[]; companies: Company[] }>;
   isNew = false;
   isEdit = false;
-  movieId: number | null = null;
-  readMovie!: Movie;
-  fg!: FormGroup;
-  actorsOptions: SelectField[] = [];
-  companiesOptions: SelectField[] = [];
-  actors: Actor[] = [];
-  companies: Company[] = [];
-
-  //Objects to update
-  updatedCompany!: Company;
+  initialMovie!: Movie;
+  @ViewChild('form') form!: MoviesDetailFormComponent;
 
   constructor(
     protected mainHeaderService: MainHeaderService,
@@ -53,65 +43,67 @@ export class MoviesDetailComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.fg = this.buildFormGroup();
-
     this.all$ = combineLatest([
       this.getMovie(),
-      this.getActors(),
-      this.getCompanies()
+      this.actorsService.getAll(),
+      this.companiesService.getAll()
     ]).pipe(
-      tap((res: [Movie, Actor[], Company[]]) => {
+      map((res: [Movie, Actor[], Company[]]) => {
         this.spinner.hide();
-
         this.mainHeaderService.setTitle(
           this.isNew ? 'movies.new' : res[0].title
         );
+        this.initialMovie = res[0];
+        return {
+          movie: res[0],
+          actors: res[1],
+          companies: res[2]
+        };
       })
     );
   }
 
-  getFormControl(controlName: string): FormControl {
-    return this.fg.get(controlName) as FormControl;
-  }
-
+  /**
+   * Save a movie.
+   * To reduce the number of requests with a large number of users,
+   * the update of actor and company tables should be done in BackEnd with a simple query.
+   * @param id Movie id
+   */
   onSaveClick(): void {
-    this.fg.markAllAsTouched();
-    if (!this.fg.valid) {
+    const fg = this.form.fg;
+    fg.markAllAsTouched();
+
+    if (!fg.valid) {
       this.snackbar.openSnackBar('movies.saved.error');
       return;
     }
-
-    if (this.fg.dirty && this.fg.valid) {
-      let movie = this.getValue();
+    if (fg.dirty && fg.valid) {
       this.spinner.show();
       this.moviesService
-        .save(this.getValue())
+        .save(this.form.getValue())
         .pipe(
           catchError(error => {
             this.spinner.hide();
             this.snackbar.openSnackBar('movies.saved.error');
             return throwError(error);
           }),
-          mergeMap((movie: Movie) => {
-            this.movieId = Number(movie.id);
-            if (!this.updatedCompany.movies.find(c => c === movie.id)) {
-              this.updatedCompany.movies.push(movie.id ?? 0);
-            }
-            return this.companiesService.save(this.updatedCompany);
-          }),
-          tap(_ => {
+          tap((movie: Movie) => {
             this.spinner.hide();
             this.isEdit = false;
             this.snackbar.openSnackBar('movies.saved');
-            this.router.navigate([`/movies/${this.movieId}`]);
+            this.router.navigate([`/movies/${movie.id}`]);
           })
         )
         .subscribe();
     }
   }
 
+  /**
+   * Cancel editor mode
+   */
   onCancelClick(): void {
-    if (!this.fg.dirty) {
+    const fg = this.form.fg;
+    if (!fg.dirty) {
       if (this.isNew) {
         this.router.navigate(['/movies']);
       } else {
@@ -129,6 +121,7 @@ export class MoviesDetailComponent implements OnInit {
               this.router.navigate(['/movies']);
             } else {
               this.isEdit = false;
+              this.form.fg.patchValue(this.initialMovie);
             }
           }
         });
@@ -139,6 +132,12 @@ export class MoviesDetailComponent implements OnInit {
     this.isEdit = true;
   }
 
+  /**
+   * Delete a movie from id.
+   * To reduce the number of requests with a large number of users,
+   * the update of actor and company tables should be done in BackEnd with a simple query.
+   * @param id Movie id
+   */
   onDeleteClick(id: number | null) {
     this.dialog
       .open(DialogConfirmComponent, {
@@ -150,54 +149,27 @@ export class MoviesDetailComponent implements OnInit {
           if (confirm) {
             this.spinner.show();
           }
-          return iif(
-            () => confirm,
-            combineLatest([
-              this.companiesService.deleteMovie(Number(this.movieId)),
-              this.actorsService.deleteMovie(Number(this.movieId)),
-              this.moviesService.delete(Number(this.movieId)).pipe(
-                tap(() => {
-                  this.spinner.hide();
-                  this.mainHeaderService.setBack('');
-                  this.router.navigate(['/movies']);
-                })
-              )
-            ]),
-            of()
+          return this.moviesService.delete(Number(id)).pipe(
+            tap(() => {
+              this.spinner.hide();
+              this.mainHeaderService.setBack('');
+              this.router.navigate(['/movies']);
+            })
           );
         })
       )
       .subscribe();
   }
 
-  getActorName(id: number | null): string {
-    let actor = this.actors.find(a => a.id === Number(id));
-    return `${actor?.first_name} ${actor?.last_name}`;
-  }
-
-  getCompanyName(id: number | null): string {
-    return this.companies.find(c => c.id === Number(id))?.name ?? '';
-  }
-
-  protected buildFormGroup(): FormGroup {
-    return new FormGroup({
-      title: new FormControl(null, [Validators.required]),
-      poster: new FormControl(null),
-      genre: new FormControl([]),
-      year: new FormControl(null, [Validators.required]),
-      duration: new FormControl(null, [Validators.required]),
-      imdbRating: new FormControl(null, [Validators.required]),
-      actors: new FormControl([], [Validators.required]),
-      company: new FormControl(null, [Validators.required])
-    });
-  }
-
+  /**
+   * Get movie from id or empty if new
+   * @returns Movie
+   */
   protected getMovie(): Observable<Movie> {
     return this.route.params.pipe(
       tap(params => {
         this.spinner.show();
         this.isNew = params.id ? false : true;
-        this.movieId = Number(params.id) ?? null;
       }),
       mergeMap(params =>
         iif(
@@ -205,63 +177,7 @@ export class MoviesDetailComponent implements OnInit {
           of({} as Movie),
           this.moviesService.getById(params.id)
         )
-      ),
-      tap((movie: Movie) => {
-        this.readMovie = movie;
-        this.fg.patchValue(movie);
-      })
+      )
     );
-  }
-
-  protected getActors(): Observable<Actor[]> {
-    return this.actorsService.getAll().pipe(
-      tap((actors: Actor[]) => {
-        this.actors = actors;
-        this.actorsOptions = actors.map(a => ({
-          label: `${a.first_name} ${a.last_name}`,
-          value: a.id
-        }));
-      })
-    );
-  }
-
-  protected getCompanies(): Observable<Company[]> {
-    return this.companiesService.getAll().pipe(
-      tap((companies: Company[]) => {
-        this.companies = companies;
-        this.companiesOptions = companies.map(c => ({
-          label: c.name,
-          value: c.id
-        }));
-        if (this.movieId) {
-          let companyId = companies.find(c =>
-            c.movies.find(id => id === this.movieId)
-          )?.id;
-          this.fg.get('company')?.setValue(companyId);
-        }
-      })
-    );
-  }
-
-  /**
-   * Returns movie after form complete
-   * @returns Form movie
-   */
-  protected getValue(): Movie {
-    this.updatedCompany =
-      this.companies.find(c => c.id === this.fg.get('company')?.value) ??
-      ({} as Company);
-
-    let movie: Movie = {
-      id: this.movieId,
-      title: this.fg.get('title')?.value,
-      poster: this.fg.get('poster')?.value,
-      genre: this.fg.get('genre')?.value,
-      year: this.fg.get('year')?.value,
-      duration: this.fg.get('duration')?.value,
-      imdbRating: this.fg.get('imdbRating')?.value,
-      actors: this.fg.get('actors')?.value
-    };
-    return movie;
   }
 }
