@@ -1,0 +1,41 @@
+<ng-container *ngIf="movies$ | async">
+  <div
+    fxLayout="row wrap"
+    fxLayoutGap="16px"
+    class="movies-container"
+    infinite-scroll
+    [scrollWindow]="false"
+    (scrolled)="onScrollDown()"
+  >
+    <mat-card *ngFor="let m of allMovies" class="card">
+      <mat-card-header>
+        <mat-card-title class="cursor-pointer" (click)="onCardClick(m.id)">
+          {{ m.title }}
+        </mat-card-title>
+      </mat-card-header>
+
+      <ng-container *ngIf="m.poster">
+        <img
+          mat-card-image
+          class="card-image cursor-pointer"
+          (click)="onCardClick(m.id)"
+          [src]="m.poster"
+        />
+      </ng-container>
+
+      <ng-container *ngIf="m.genre.length > 0">
+        <mat-card-content class="card-content">
+          <div fxLayout="row" fxLayoutGap="16px">
+            <ng-container *ngFor="let g of m.genre">
+              <span>#{{ g }}</span>
+            </ng-container>
+          </div>
+        </mat-card-content>
+      </ng-container>
+    </mat-card>
+
+    <button mat-fab color="accent" class="add-button" (click)="onAddClick()">
+      <mat-icon>add</mat-icon>
+    </button>
+  </div>
+</ng-container>

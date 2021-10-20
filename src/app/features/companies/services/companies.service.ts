@@ -1,8 +1,9 @@
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
+import { catchError, mergeMap } from 'rxjs/operators';
 import { AppConfigService } from 'src/app/core/services/app-config.service';
-import { Company } from '../models/companies.model';
+import { Company } from './../models/companies.model';
 
 @Injectable()
 export class CompaniesService {
@@ -15,9 +16,9 @@ export class CompaniesService {
    * Get all companies
    * @returns Array of company
    */
-  getAll(): Observable<Company[]> {
+  getAll(filter: string = ''): Observable<Company[]> {
     return this.http.get<Company[]>(
-      `${this.appConfigService.getApi()}/companies`
+      `${this.appConfigService.getApi()}/companies${filter}`
     );
   }
 
@@ -86,6 +87,28 @@ export class CompaniesService {
     return this.http.post<Company>(
       `${this.appConfigService.getApi()}/companies`,
       company
+    );
+  }
+
+  /**
+   * Delete a company
+   * @param id Company id
+   */
+  delete(id: number): Observable<Company> {
+    return this.http.delete<Company>(
+      `${this.appConfigService.getApi()}/companies/${id}`
+    );
+  }
+
+  deleteMovie(id: number): Observable<Company> {
+    return this.getAll(`?movies_like=${id}`).pipe(
+      catchError(error => throwError(error)),
+      mergeMap((companies: Company[]) => {
+        let company = companies[0];
+        let cIndex = company.movies.findIndex(id => id === id);
+        company.movies.splice(cIndex, 1);
+        return this.save(company);
+      })
     );
   }
 }

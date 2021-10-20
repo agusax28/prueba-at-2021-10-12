@@ -1,0 +1,34 @@
+<mat-toolbar color="primary">
+  <div
+    fxFlex
+    fxLayout="row"
+    fxLayoutAlign="space-between center"
+    fxLayoutGap="8px"
+  >
+    <div>
+      <button mat-icon-button (click)="onMenuClick()">
+        <mat-icon>menu</mat-icon>
+      </button>
+
+      <ng-container *ngIf="mainBarData.back$ | async as back">
+        <button mat-icon-button (click)="onBackClick(back)">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+      </ng-container>
+
+      <span *ngIf="mainBarData.title$ | async as title">
+        {{ title | translate }}
+      </span>
+    </div>
+
+    <div>
+      <button mat-button [matMenuTriggerFor]="menu">
+        {{ appLang.toUpperCase() }}
+      </button>
+      <mat-menu #menu="matMenu">
+        <button mat-menu-item (click)="changeLanguage('es')">ES</button>
+        <button mat-menu-item (click)="changeLanguage('en')">EN</button>
+      </mat-menu>
+    </div>
+  </div>
+</mat-toolbar>

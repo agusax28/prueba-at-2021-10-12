@@ -1,0 +1,35 @@
+.movies-container {
+  position: fixed;
+  height: calc(100vh - 64px);
+  padding: 16px 8px;
+  overflow: auto;
+}
+
+.card {
+  min-width: 240px;
+  max-width: 400px;
+  padding: 16px;
+  border-radius: 16px;
+  margin-bottom: 16px;
+
+  &-image {
+    width: 100%;
+    max-width: 400px;
+    max-height: 600px;
+    padding: 0 16px;
+  }
+
+  &-content {
+    margin-top: 24px;
+  }
+}
+
+.add-button {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}

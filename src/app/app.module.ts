@@ -1,8 +1,10 @@
+import { OverlayModule } from '@angular/cdk/overlay';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
 import { APP_INITIALIZER, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { NgxSpinnerModule } from 'ngx-spinner';
 import { of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { AppRoutingModule } from './app-routing.module';
@@ -36,12 +38,14 @@ export function initApp(http: HttpClient, translate: TranslateService) {
   declarations: [AppComponent],
   imports: [
     BrowserModule,
-    AppRoutingModule,
+    OverlayModule,
+    TranslateModule.forRoot(),
     CoreModule,
     SharedModule,
+    AppRoutingModule,
     BrowserAnimationsModule,
     HttpClientModule,
-    TranslateModule.forRoot()
+    NgxSpinnerModule
   ],
   providers: [
     {

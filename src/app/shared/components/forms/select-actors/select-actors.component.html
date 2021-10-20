@@ -1,0 +1,24 @@
+<div fxLayout="column" class="select-container">
+  <span>{{ 'movies.actors' | translate }}</span>
+  <mat-form-field>
+    <mat-select
+      [placeholder]="'movies.actor.placeholder' | translate"
+      [formControl]="formControl"
+      (valueChange)="onChangeValue($event)"
+      multiple
+    >
+      <mat-option *ngFor="let a of actorsOption" [value]="a.value">
+        {{ a.label }}
+      </mat-option>
+    </mat-select>
+    <mat-error>{{ 'error.required' | translate }}</mat-error>
+  </mat-form-field>
+
+  <mat-chip-list>
+    <ng-container *ngFor="let value of formControl.value">
+      <mat-chip>
+        {{ getActorName(value) }}
+      </mat-chip>
+    </ng-container>
+  </mat-chip-list>
+</div>
