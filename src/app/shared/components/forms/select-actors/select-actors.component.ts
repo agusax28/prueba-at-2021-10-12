@@ -9,7 +9,7 @@ import { SelectField } from './../../../models/select.model';
 })
 export class SelectActorsComponent implements OnInit {
   @Input() actorsOption: SelectField[] = [];
-  @Input() formControl: FormControl = new FormControl([], Validators.required);
+  @Input() fControl: FormControl = new FormControl([], Validators.required);
   chipsValues: string[] = [];
 
   constructor() {}

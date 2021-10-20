@@ -3,7 +3,7 @@
   <mat-form-field>
     <mat-select
       [placeholder]="'movies.actor.placeholder' | translate"
-      [formControl]="formControl"
+      [formControl]="fControl"
       (valueChange)="onChangeValue($event)"
       multiple
     >
@@ -15,7 +15,7 @@
   </mat-form-field>
 
   <mat-chip-list>
-    <ng-container *ngFor="let value of formControl.value">
+    <ng-container *ngFor="let value of fControl.value">
       <mat-chip>
         {{ getActorName(value) }}
       </mat-chip>

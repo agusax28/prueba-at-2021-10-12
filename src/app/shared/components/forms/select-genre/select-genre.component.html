@@ -1,7 +1,7 @@
 <div fxLayout="column" class="input-container">
   <mat-label>{{ 'movies.genre' | translate }}</mat-label>
   <mat-form-field>
-    <mat-chip-list #chipList [formControl]="formControl">
+    <mat-chip-list #chipList [formControl]="fControl">
       <mat-chip
         *ngFor="let g of genres"
         [selectable]="selectable"
