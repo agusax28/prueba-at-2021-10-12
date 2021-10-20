@@ -3,33 +3,3 @@
   padding: 12px 24px;
   overflow-x: auto;
 }
-
-.input-container {
-  margin-bottom: 16px;
-}
-
-.sticky-button {
-  position: fixed;
-  bottom: 20px;
-  right: 20px;
-}
-
-.movie {
-  margin-bottom: 64px;
-
-  &-img {
-    width: 100%;
-    max-width: 400px;
-    max-height: 600px;
-  }
-
-  &-section {
-    border-bottom: 1px solid black;
-    padding-bottom: 4px;
-    margin-bottom: 4px;
-  }
-
-  &-value {
-    color: gray;
-  }
-}
