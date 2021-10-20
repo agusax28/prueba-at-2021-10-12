@@ -28,6 +28,7 @@ export class MoviesListComponent implements OnInit {
     private router: Router
   ) {
     this.mainHeaderService.setTitle('menu.movies');
+    this.mainHeaderService.setBack('');
   }
 
   ngOnInit(): void {

@@ -1,9 +1,10 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { AfterViewChecked, Component, OnInit, ViewChild } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { combineLatest, iif, Observable, of, throwError } from 'rxjs';
 import { catchError, map, mergeMap, tap } from 'rxjs/operators';
+import { DirtyComponent } from 'src/app/core/guards/dirty.guard';
 import { MainHeaderService } from 'src/app/core/services/main-header.service';
 import { Actor } from 'src/app/features/actors/models/actors.model';
 import { DialogConfirmComponent } from 'src/app/shared/components/dialog-confirm/dialog-confirm.component';
@@ -21,10 +22,13 @@ import { MoviesDetailFormComponent } from './form/movies-detail-form.component';
   styleUrls: ['./movies-detail.component.scss'],
   providers: [ActorsService, CompaniesService]
 })
-export class MoviesDetailComponent implements OnInit {
+export class MoviesDetailComponent
+  implements OnInit, DirtyComponent, AfterViewChecked
+{
   all$!: Observable<{ movie: Movie; actors: Actor[]; companies: Company[] }>;
   isNew = false;
   isEdit = false;
+  isDirty = false;
   initialMovie!: Movie;
   @ViewChild('form') form!: MoviesDetailFormComponent;
 
@@ -61,6 +65,16 @@ export class MoviesDetailComponent implements OnInit {
         };
       })
     );
+  }
+
+  ngAfterViewChecked() {
+    if (this.form?.fg) {
+      this.isDirty = this.form.fg.dirty;
+    }
+  }
+
+  canDeactivate(): boolean {
+    return this.isDirty;
   }
 
   /**
@@ -122,6 +136,7 @@ export class MoviesDetailComponent implements OnInit {
             } else {
               this.isEdit = false;
               this.form.fg.patchValue(this.initialMovie);
+              this.isDirty = false;
             }
           }
         });

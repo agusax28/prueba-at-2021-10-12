@@ -26,6 +26,5 @@ export class MainHeaderComponent {
 
   onBackClick(url: string): void {
     this.router.navigate([url]);
-    this.mainBarData.setBack('');
   }
 }
