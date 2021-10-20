@@ -1,0 +1,56 @@
+{
+  "loading": "Cargando...",
+  "menu": {
+    "menu": "Menu",
+    "movies": "Películas",
+    "actors": "Actores",
+    "companies": "Estudios"
+  },
+
+  "movies": {
+    "new": "Nueva película",
+    "title": "Título",
+    "poster": "Póster (url)",
+    "genre": "Géneros",
+    "genre.placeholder": "Añade un género",
+    "actors": "Actores",
+    "actor.placeholder": "Selecciona un actor",
+    "company": "Estudio",
+    "company.placeholder": "Selecciona un estudio",
+    "year": "Año",
+    "duration": "Duración",
+    "rating": "Puntuación",
+    "saved": "Película guardada",
+    "saved.error": "No se ha podido guardar la película",
+    "delete.confirm": "¿Estás seguro que deseas borrar esta película?",
+    "cancel.message": "Tienes cambios sin guardar que se perderán."
+  },
+
+  "actors": {
+    "firstname": "Nombre",
+    "lastname": "Apellidos",
+    "genre": "Género",
+    "borncity": "Ciudad de nacimiento",
+    "birthdate": "Fecha de nacimiento",
+    "rating": "Puntuación"
+  },
+
+  "companies": {
+    "name": "Nombre",
+    "country": "País",
+    "createYear": "Año de creación",
+    "employees": "Empleados",
+    "rating": "Puntuación"
+  },
+
+  "error": {
+    "required": "Este campo es obligatorio"
+  },
+
+  "action": {
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "delete.yes": "Si, borrar"
+  }
+}

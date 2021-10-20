@@ -1,0 +1,20 @@
+<h1 mat-dialog-title>{{ data.title | translate }}</h1>
+<ng-container *ngIf="data.message">
+  <div mat-dialog-content>
+    <p>{{ data.message | translate }}</p>
+  </div>
+</ng-container>
+
+<div mat-dialog-actions>
+  <button mat-flat-button (click)="onCancelClick()">
+    {{ 'action.cancel' | translate }}
+  </button>
+  <button
+    mat-flat-button
+    color="warn"
+    (click)="onConfirmClick()"
+    cdkFocusInitial
+  >
+    {{ 'action.confirm' | translate }}
+  </button>
+</div>

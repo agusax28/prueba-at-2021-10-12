@@ -1,0 +1,29 @@
+<div fxLayout="column" class="input-container">
+  <mat-label>{{ 'movies.genre' | translate }}</mat-label>
+  <mat-form-field>
+    <mat-chip-list #chipList [formControl]="formControl">
+      <mat-chip
+        *ngFor="let g of genres"
+        [selectable]="selectable"
+        [removable]="removable"
+        (removed)="remove(g)"
+      >
+        {{ g }}
+        <button matChipRemove *ngIf="removable">
+          <mat-icon>cancel</mat-icon>
+        </button>
+      </mat-chip>
+      <input
+        #inputChip
+        [placeholder]="'movies.genre.placeholder' | translate"
+        [matChipInputFor]="chipList"
+        [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+        [matChipInputAddOnBlur]="addOnBlur"
+        (matChipInputTokenEnd)="add($event)"
+      />
+      <button mat-icon-button matSuffix [disabled]="inputChip.value === ''">
+        <mat-icon> add </mat-icon>
+      </button>
+    </mat-chip-list>
+  </mat-form-field>
+</div>

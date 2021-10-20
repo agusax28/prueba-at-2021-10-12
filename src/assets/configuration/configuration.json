@@ -1,0 +1,10 @@
+{
+  "env": {
+    "name": "Prueba Técnica Angular",
+    "version": "0.0.1",
+    "api": "http://localhost:3000"
+  },
+  "language": {
+    "default": "es"
+  }
+}
