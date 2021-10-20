@@ -1,7 +1,7 @@
 <ng-container *ngIf="all$ | async">
   <div class="container">
-    <ng-container *ngIf="isNew; else elseForm">
-      <form [formGroup]="fg">
+    <ng-container>
+      <form [formGroup]="fg" [hidden]="!(isNew || isEdit)">
         <div fxLayout="column" class="input-container">
           <span>{{ 'movies.title' | translate }}</span>
           <mat-form-field>
@@ -94,23 +94,73 @@
             <mat-error>{{ 'error.required' | translate }}</mat-error>
           </mat-form-field>
         </div>
+
+        <div fxLayout="row" fxLayoutGap="8px">
+          <button mat-raised-button (click)="onCancelClick()">
+            {{ 'action.cancel' | translate }}
+          </button>
+
+          <button mat-raised-button color="accent" (click)="onSaveClick()">
+            {{ 'action.save' | translate }}
+          </button>
+        </div>
+
       </form>
-      <button mat-raised-button color="accent" (click)="onSaveClick()">
-        {{ 'action.save' | translate }}
-      </button>
     </ng-container>
 
-    <ng-template #elseForm>
-      {{ readMovie | json }}
+    <ng-container *ngIf="!(isNew || isEdit)">
+      <div fxLayout="column" fxLayoutGap="16px" class="movie">
+        <div *ngIf="readMovie.poster">
+          <img class="movie-img" [src]="readMovie.poster" />
+        </div>
+
+        <div fxLayout="row" fxLayoutAlign="space-between center">
+          <div fxLayout="column" fxLayoutGap="8px">
+            <span> {{ 'movies.rating' | translate }} </span>
+            <span class="movie-value"> {{ readMovie.imdbRating }} </span>
+          </div>
+          <div fxLayout="column" fxLayoutGap="8px">
+            <span>
+              {{ 'movies.duration' | translate }}
+            </span>
+            <span class="movie-value">
+              {{ readMovie.duration | duration }}
+            </span>
+          </div>
+        </div>
+
+        <div fxLayout="column">
+          <span class="movie-section"> {{ 'movies.actors' | translate }} </span>
+          <ng-container *ngFor="let aId of readMovie.actors">
+            <span class="movie-value"> {{ getActorName(aId) }} </span>
+          </ng-container>
+        </div>
+
+        <div fxLayout="column">
+          <span class="movie-section">
+            {{ 'movies.company' | translate }}
+          </span>
+          <span class="movie-value"> {{ getCompanyName(readMovie.id) }} </span>
+        </div>
+
+        <div fxLayout="column" fxLayoutGap="8px">
+          <span class="movie-section"> {{ 'movies.genre' | translate }} </span>
+          <div fxLayout="row" fxLayoutGap="16px">
+            <ng-container *ngFor="let g of readMovie.genre">
+              <span>#{{ g }}</span>
+            </ng-container>
+          </div>
+        </div>
+      </div>
 
       <div fxLayout="row" fxLayoutGap="8px" class="sticky-button">
-        <button mat-fab color="accent" (click)="(null)">
+        <button mat-fab color="accent" (click)="onEditClick()">
           <mat-icon>edit</mat-icon>
         </button>
         <button mat-fab color="warn" (click)="onDeleteClick(readMovie.id)">
           <mat-icon>delete</mat-icon>
         </button>
       </div>
-    </ng-template>
+    </ng-container>
   </div>
 </ng-container>

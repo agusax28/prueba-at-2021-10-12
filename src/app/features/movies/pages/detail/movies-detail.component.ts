@@ -4,7 +4,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { combineLatest, iif, Observable, of, throwError } from 'rxjs';
-import { catchError, concatMap, mergeMap, tap } from 'rxjs/operators';
+import { catchError, mergeMap, tap } from 'rxjs/operators';
 import { MainHeaderService } from 'src/app/core/services/main-header.service';
 import { Actor } from 'src/app/features/actors/models/actors.model';
 import { DialogConfirmComponent } from 'src/app/shared/components/dialog-confirm/dialog-confirm.component';
@@ -26,6 +26,7 @@ export class MoviesDetailComponent implements OnInit {
   all$!: Observable<[Movie, Actor[], Company[]]>;
 
   isNew = false;
+  isEdit = false;
   movieId: number | null = null;
   readMovie!: Movie;
   fg!: FormGroup;
@@ -69,6 +70,10 @@ export class MoviesDetailComponent implements OnInit {
     );
   }
 
+  getFormControl(controlName: string): FormControl {
+    return this.fg.get(controlName) as FormControl;
+  }
+
   onSaveClick(): void {
     this.fg.markAllAsTouched();
     if (!this.fg.valid) {
@@ -83,11 +88,12 @@ export class MoviesDetailComponent implements OnInit {
         .save(this.getValue())
         .pipe(
           catchError(error => {
+            this.spinner.hide();
             this.snackbar.openSnackBar('movies.saved.error');
             return throwError(error);
           }),
-          concatMap((movie: Movie) => {
-            this.movieId = movie.id;
+          mergeMap((movie: Movie) => {
+            this.movieId = Number(movie.id);
             if (!this.updatedCompany.movies.find(c => c === movie.id)) {
               this.updatedCompany.movies.push(movie.id ?? 0);
             }
@@ -95,6 +101,7 @@ export class MoviesDetailComponent implements OnInit {
           }),
           tap(_ => {
             this.spinner.hide();
+            this.isEdit = false;
             this.snackbar.openSnackBar('movies.saved');
             this.router.navigate([`/movies/${this.movieId}`]);
           })
@@ -103,8 +110,33 @@ export class MoviesDetailComponent implements OnInit {
     }
   }
 
-  getFormControl(controlName: string): FormControl {
-    return this.fg.get(controlName) as FormControl;
+  onCancelClick(): void {
+    if (!this.fg.dirty) {
+      if (this.isNew) {
+        this.router.navigate(['/movies']);
+      } else {
+        this.isEdit = false;
+      }
+    } else {
+      this.dialog
+        .open(DialogConfirmComponent, {
+          data: { message: 'movies.cancel.message' }
+        })
+        .afterClosed()
+        .subscribe((confirm: Boolean) => {
+          if (confirm) {
+            if (this.isNew) {
+              this.router.navigate(['/movies']);
+            } else {
+              this.isEdit = false;
+            }
+          }
+        });
+    }
+  }
+
+  onEditClick(): void {
+    this.isEdit = true;
   }
 
   onDeleteClick(id: number | null) {
@@ -113,25 +145,38 @@ export class MoviesDetailComponent implements OnInit {
         data: { title: 'movies.delete.confirm' }
       })
       .afterClosed()
-      .subscribe((confirm: Boolean) => {
-        if (confirm) {
-          this.spinner.show();
-          this.moviesService
-            .delete(Number(id))
-            .pipe(
-              catchError(error => {
-                this.spinner.hide();
-                return throwError(error);
-              }),
-              tap(res => {
-                this.spinner.hide();
-                this.mainHeaderService.setBack('');
-                this.router.navigate(['/movies']);
-              })
-            )
-            .subscribe();
-        }
-      });
+      .pipe(
+        mergeMap((confirm: boolean) => {
+          if (confirm) {
+            this.spinner.show();
+          }
+          return iif(
+            () => confirm,
+            combineLatest([
+              this.companiesService.deleteMovie(Number(this.movieId)),
+              this.actorsService.deleteMovie(Number(this.movieId)),
+              this.moviesService.delete(Number(this.movieId)).pipe(
+                tap(() => {
+                  this.spinner.hide();
+                  this.mainHeaderService.setBack('');
+                  this.router.navigate(['/movies']);
+                })
+              )
+            ]),
+            of()
+          );
+        })
+      )
+      .subscribe();
+  }
+
+  getActorName(id: number | null): string {
+    let actor = this.actors.find(a => a.id === Number(id));
+    return `${actor?.first_name} ${actor?.last_name}`;
+  }
+
+  getCompanyName(id: number | null): string {
+    return this.companies.find(c => c.id === Number(id))?.name ?? '';
   }
 
   protected buildFormGroup(): FormGroup {
@@ -152,7 +197,7 @@ export class MoviesDetailComponent implements OnInit {
       tap(params => {
         this.spinner.show();
         this.isNew = params.id ? false : true;
-        this.movieId = params.id ?? null;
+        this.movieId = Number(params.id) ?? null;
       }),
       mergeMap(params =>
         iif(
@@ -188,6 +233,12 @@ export class MoviesDetailComponent implements OnInit {
           label: c.name,
           value: c.id
         }));
+        if (this.movieId) {
+          let companyId = companies.find(c =>
+            c.movies.find(id => id === this.movieId)
+          )?.id;
+          this.fg.get('company')?.setValue(companyId);
+        }
       })
     );
   }

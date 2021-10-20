@@ -1,6 +1,7 @@
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
+import { catchError, mergeMap } from 'rxjs/operators';
 import { AppConfigService } from 'src/app/core/services/app-config.service';
 import { Actor } from '../models/actors.model';
 
@@ -15,8 +16,10 @@ export class ActorsService {
    * Get all actors
    * @returns Array of actor
    */
-  getAll(): Observable<Actor[]> {
-    return this.http.get<Actor[]>(`${this.appConfigService.getApi()}/actors`);
+  getAll(filter: string = ''): Observable<Actor[]> {
+    return this.http.get<Actor[]>(
+      `${this.appConfigService.getApi()}/actors${filter}`
+    );
   }
 
   /**
@@ -84,6 +87,28 @@ export class ActorsService {
     return this.http.post<Actor>(
       `${this.appConfigService.getApi()}/actors`,
       actor
+    );
+  }
+
+  /**
+   * Delete a actor
+   * @param id Actor id
+   */
+  delete(id: number): Observable<Actor> {
+    return this.http.delete<Actor>(
+      `${this.appConfigService.getApi()}/actors/${id}`
+    );
+  }
+
+  deleteMovie(id: number): Observable<Actor> {
+    return this.getAll(`?movies_like=${id}`).pipe(
+      catchError(error => throwError(error)),
+      mergeMap((actors: Actor[]) => {
+        let actor = actors[0];
+        let aIndex = actor.movies.findIndex(id => id === id);
+        actor.movies.splice(aIndex, 1);
+        return this.save(actor);
+      })
     );
   }
 }

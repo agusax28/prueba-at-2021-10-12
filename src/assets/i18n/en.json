@@ -22,7 +22,8 @@
     "rating": "Rating",
     "saved": "Movie saved",
     "saved.error": "Failed to save the movie",
-    "delete.confirm": "Are you sure you want to delete this film?"
+    "delete.confirm": "Are you sure you want to delete this film?",
+    "cancel.message": "You have unsaved changes that will be lost."
   },
 
   "actors": {

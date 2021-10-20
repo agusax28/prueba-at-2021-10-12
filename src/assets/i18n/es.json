@@ -22,7 +22,8 @@
     "rating": "Puntuación",
     "saved": "Película guardada",
     "saved.error": "No se ha podido guardar la película",
-    "delete.confirm": "¿Estás seguro que deseas borrar esta película?"
+    "delete.confirm": "¿Estás seguro que deseas borrar esta película?",
+    "cancel.message": "Tienes cambios sin guardar que se perderán."
   },
 
   "actors": {
