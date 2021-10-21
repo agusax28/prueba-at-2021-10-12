@@ -2,7 +2,14 @@ import { AfterViewChecked, Component, OnInit, ViewChild } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgxSpinnerService } from 'ngx-spinner';
-import { combineLatest, iif, Observable, of, throwError } from 'rxjs';
+import {
+  BehaviorSubject,
+  combineLatest,
+  iif,
+  Observable,
+  of,
+  throwError
+} from 'rxjs';
 import { catchError, map, mergeMap, tap } from 'rxjs/operators';
 import { DirtyComponent } from 'src/app/core/guards/dirty.guard';
 import { MainHeaderService } from 'src/app/core/services/main-header.service';
@@ -23,8 +30,9 @@ import { MoviesDetailFormComponent } from './form/movies-detail-form.component';
   providers: [ActorsService, CompaniesService]
 })
 export class MoviesDetailComponent
-  implements OnInit, DirtyComponent, AfterViewChecked
+  implements OnInit, AfterViewChecked, DirtyComponent
 {
+  refresh$: BehaviorSubject<any> = new BehaviorSubject<any>(null);
   all$!: Observable<{ movie: Movie; actors: Actor[]; companies: Company[] }>;
   isNew = false;
   isEdit = false;
@@ -50,9 +58,10 @@ export class MoviesDetailComponent
     this.all$ = combineLatest([
       this.getMovie(),
       this.actorsService.getAll(),
-      this.companiesService.getAll()
+      this.companiesService.getAll(),
+      this.refresh$.asObservable()
     ]).pipe(
-      map((res: [Movie, Actor[], Company[]]) => {
+      map((res: [Movie, Actor[], Company[], any]) => {
         this.spinner.hide();
         this.mainHeaderService.setTitle(
           this.isNew ? 'movies.new' : res[0].title
@@ -104,8 +113,10 @@ export class MoviesDetailComponent
           tap((movie: Movie) => {
             this.spinner.hide();
             this.isEdit = false;
+            this.isDirty = false;
             this.snackbar.openSnackBar('movies.saved');
             this.router.navigate([`/movies/${movie.id}`]);
+            this.refresh$.next(null);
           })
         )
         .subscribe();
@@ -137,6 +148,7 @@ export class MoviesDetailComponent
               this.isEdit = false;
               this.form.fg.patchValue(this.initialMovie);
               this.isDirty = false;
+              this.refresh$.next(null);
             }
           }
         });

@@ -5,12 +5,15 @@ import {
   RouterStateSnapshot,
   UrlTree
 } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class DirtyGuard implements CanDeactivate<DirtyComponent> {
+  constructor(private translate: TranslateService) {}
+
   canDeactivate(
     component: DirtyComponent,
     next: ActivatedRouteSnapshot,
@@ -21,9 +24,7 @@ export class DirtyGuard implements CanDeactivate<DirtyComponent> {
     | boolean
     | UrlTree {
     if (component.canDeactivate()) {
-      return confirm(
-        'There are changes you have made to the page. If you quit, you will lose your changes.'
-      );
+      return confirm(this.translate.instant('movies.cancel.message'));
     } else {
       return true;
     }
