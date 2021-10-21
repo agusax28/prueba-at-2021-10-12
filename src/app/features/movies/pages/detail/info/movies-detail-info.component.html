@@ -1,6 +1,6 @@
 <div fxLayout="column" fxLayoutGap="16px" class="movie">
   <div *ngIf="movie.poster" fxLayoutAlign="center">
-    <img class="movie-img" [src]="movie.poster" />
+    <img class="movie-img" [src]="movie.poster || '//:0'" />
   </div>
 
   <div fxLayout="row" fxLayoutAlign="space-between center">
